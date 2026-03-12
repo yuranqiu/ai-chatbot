@@ -1,5 +1,7 @@
 import platform
 from fastapi import APIRouter
+from app.models.schemas import ChatRequest, ChatResponse
+from app.services.openai_service import OpenAIService
 
 router = APIRouter()
 
@@ -23,3 +25,9 @@ def read_info():
         "processor": platform.processor(),  # 处理器信息
         "python_version": platform.python_version(),  # Python 版本
     }
+
+
+@router.post("/chat")
+async def chat(request: ChatRequest):
+    openai_service = OpenAIService()
+    return await openai_service.chat(request)
