@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+.venv/
+.git/
+.github/
+.pytest_cache/
+.env
+tests/
+Dockerfile
+README.md
+git.md
+tasks.md
