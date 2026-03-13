@@ -27,8 +27,15 @@ jobs:
         run: uv sync
       - name: Check formatting with black
         run: uv run black . --check --target-version py312
-      - name: Run tests with pytest
-        run: uv run python -m pytest
+      - name: Run Tests
+        env:
+          OPENAI_API_KEY: "mock-key-for-ci"
+          DEFAULT_MODEL: "mock-model"
+          BASE_URL: "https://api.mock.cn/v1"
+        run: |
+          # 自动运行 tests 目录下所有以 test_ 开头的文件
+          # 我们排除掉需要真实 API 的 test_chat.py (如果存在)
+          uv run pytest tests/ --ignore=tests/test_chat.py -v
 
   build-and-push:
     needs: test
