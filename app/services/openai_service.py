@@ -12,7 +12,7 @@ class OpenAIService:
         )
         self.model = model or settings.default_model
 
-    async def chat(self, request: ChatRequest,system_prompt: str = None):
+    async def chat(self, request: ChatRequest, system_prompt: str = None):
         try:
             actual_model = self.model
             logger.info(f"Send request to model {actual_model}")

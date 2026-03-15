@@ -1,5 +1,5 @@
 import platform
-from fastapi import APIRouter, Depends, HTTPException,Query,Body
+from fastapi import APIRouter, Depends, HTTPException, Query, Body
 from app.models.schemas import ChatRequest, ChatResponse
 from app.services.openai_service import OpenAIService
 from app.services.session_service import session_service
@@ -72,28 +72,38 @@ async def delete_session(session_id: str):
     session_service.delete_session(session_id)
     return {"message": "Session deleted"}
 
+
 @router.get("/prompts/roles")
 async def get_roles():
     logger.debug(f"Request list of roles")
     return prompt_service.get_all_roles()
+
 
 @router.get("/prompts/templates")
 async def get_templates():
     logger.debug(f"Request list of templates")
     return prompt_service.get_all_templates()
 
+
 @router.post("/chat/with-prompt", response_model=ChatResponse)
 async def chat_with_prompt(
-    request: ChatRequest, 
+    request: ChatRequest,
     service: OpenAIService = Depends(get_openai_service),
-    template_id: str = Query(None, description="提示词模板 ID (如: explain, summarize, translate)"),
-    template_args: dict = Body(None, description="模板变量参数 (如: {'topic': 'AI'})")
+    template_id: str = Query(
+        None, description="提示词模板 ID (如: explain, summarize, translate)"
+    ),
+    template_args: dict = Body(None, description="模板变量参数 (如: {'topic': 'AI'})"),
 ):
     if template_id:
         if template_id not in prompt_service.get_all_templates():
-            raise HTTPException(status_code=400, detail=f"Template {template_id} not found. Available templates: {prompt_service.get_all_templates()}")
-            
-        formatted_message = prompt_service.format_template(template_id, **template_args or {})
+            raise HTTPException(
+                status_code=400,
+                detail=f"Template {template_id} not found. Available templates: {prompt_service.get_all_templates()}",
+            )
+
+        formatted_message = prompt_service.format_template(
+            template_id, **template_args or {}
+        )
         if formatted_message:
             request.message = formatted_message
     system_prompt = prompt_service.get_role_prompt(request.role)
@@ -112,4 +122,3 @@ async def chat_with_prompt(
         usage=result["usage"],
         history=session_service.get_history(request.session_id),
     )
-

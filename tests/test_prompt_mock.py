@@ -4,6 +4,7 @@ from app.main import app
 
 client = TestClient(app)
 
+
 def test_get_roles_endpoint():
     """测试获取角色列表接口"""
     response = client.get("/api/prompts/roles")
@@ -14,6 +15,7 @@ def test_get_roles_endpoint():
     assert "coder" in role_names
     assert "teacher" in role_names
 
+
 def test_get_templates_endpoint():
     """测试获取模板列表接口"""
     response = client.get("/api/prompts/templates")
@@ -22,13 +24,14 @@ def test_get_templates_endpoint():
     assert "explain" in templates
     assert "summarize" in templates
 
+
 def test_chat_with_prompt_logic_mocked(mocker):
     """
     测试带模板的对话逻辑（Mock 掉 OpenAI 调用）
     验证：当使用 template_id=explain 时，message 是否被正确替换
     """
     session_id = "test_prompt_session"
-    
+
     # 1. Mock 掉 OpenAI 的 chat 方法，直接返回一个固定结果
     mock_response = {
         "message": "量子力学是研究微观粒子的物理学分支...",
@@ -37,20 +40,17 @@ def test_chat_with_prompt_logic_mocked(mocker):
         "usage": {"total_tokens": 50},
     }
     mock_chat = mocker.patch(
-        "app.services.openai_service.OpenAIService.chat", 
-        return_value=mock_response
+        "app.services.openai_service.OpenAIService.chat", return_value=mock_response
     )
 
     # 2. 准备请求数据
     payload = {
         "request": {
-            "message": "随便填", # 应该被模板覆盖
+            "message": "随便填",  # 应该被模板覆盖
             "session_id": session_id,
-            "role": "teacher"
+            "role": "teacher",
         },
-        "template_args": {
-            "topic": "量子力学"
-        }
+        "template_args": {"topic": "量子力学"},
     }
 
     # 3. 发送请求
