@@ -1,5 +1,6 @@
-import platform
+import platform, json
 from fastapi import APIRouter, Depends, HTTPException, Query, Body
+from fastapi.responses import StreamingResponse
 from app.models.schemas import ChatRequest, ChatResponse
 from app.services.openai_service import OpenAIService
 from app.services.session_service import session_service
@@ -122,3 +123,23 @@ async def chat_with_prompt(
         usage=result["usage"],
         history=session_service.get_history(request.session_id),
     )
+
+
+@router.post("/chat/stream")
+async def chat_stream(
+    request: ChatRequest, service: OpenAIService = Depends(get_openai_service)
+):
+    system_prompt = prompt_service.get_role_prompt(request.role)
+    history = session_service.get_history(request.session_id)
+    request.history = history
+
+    async def generate_stream():
+        full_response = ""
+        async for delta in service.chat_stream(request, system_prompt=system_prompt):
+            full_response += delta
+            yield f"data: {json.dumps({'content': delta})}\n\n"
+        session_service.add_message(request.session_id, "user", request.message)
+        session_service.add_message(request.session_id, "assistant", full_response)
+        yield f"data: DONE\n\n"
+
+    return StreamingResponse(generate_stream(), media_type="text/event-stream")
