@@ -33,9 +33,8 @@ jobs:
           DEFAULT_MODEL: "mock-model"
           BASE_URL: "https://api.mock.cn/v1"
         run: |
-          # 自动运行 tests 目录下所有以 test_ 开头的文件
-          # 我们排除掉需要真实 API 的 test_chat.py (如果存在)
-          uv run pytest tests/ --ignore=tests/test_chat.py -v
+          # 自动运行所有 Mock 测试，忽略需要联网的测试
+          uv run pytest tests/ -k "mock or basic" -v
 
   build-and-push:
     needs: test
