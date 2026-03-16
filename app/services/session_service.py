@@ -10,9 +10,10 @@ class SessionService:
         self._lock = threading.Lock()
 
     def get_history(self, session_id: str) -> list[dict]:
-        """获取指定会话的历史消息列表"""
+        """获取指定会话的历史消息列表（返回副本以防外部修改）"""
         with self._lock:
-            return self.sessions.get(session_id, [])
+            # 使用 list() 创建副本，避免返回原始引用
+            return list(self.sessions.get(session_id, []))
 
     def add_message(self, session_id: str, role: str, content: str):
         """向指定会话追加一条消息，并维持历史记录长度"""

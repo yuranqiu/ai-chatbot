@@ -43,9 +43,17 @@ def test_get_templates():
     assert "explain" in templates
 
 
-def test_session_management():
-    """测试会话管理逻辑 (列表、删除)"""
+@pytest.mark.asyncio
+async def test_session_management(mocker):
+    """测试会话管理逻辑 (列表、删除) - 使用 Mock 避免真实 API 调用"""
     session_id = "test_session_management"
+    
+    # Mock OpenAI 响应
+    mocker.patch(
+        "app.services.openai_service.OpenAIService.chat",
+        return_value={"message": "hi", "session_id": session_id, "model": "m", "usage": {}}
+    )
+    
     # 先产生一条记录
     client.post("/api/chat", json={"message": "hi", "session_id": session_id})
 

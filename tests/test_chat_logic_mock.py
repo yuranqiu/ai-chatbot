@@ -89,14 +89,18 @@ async def test_chat_with_prompt_template_mocked(mocker):
     args, _ = mock_chat.call_args
     called_request = args[0]
     # 验证模板是否正确渲染
-    assert "explain" in called_request.message.lower()
+    assert "解释" in called_request.message  # 匹配中文模板中的“解释一下”
     assert "quantum physics" in called_request.message.lower()
 
 
 @pytest.mark.asyncio
 async def test_multi_turn_history_logic_mocked(mocker):
     """测试多轮对话时历史记录的传递 (Mock)"""
+    from app.services.session_service import session_service
+
     session_id = "mock_multi_turn"
+    # 清理会话，确保测试隔离
+    session_service.delete_session(session_id)
 
     # 第一次对话
     mocker.patch(
