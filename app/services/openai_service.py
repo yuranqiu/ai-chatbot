@@ -1,4 +1,4 @@
-from openai import AsyncOpenAI
+from openai import AsyncOpenAI, OpenAIError,RateLimitError,AuthenticationError,APIConnectionError
 from app.core.config import settings
 from app.models.schemas import ChatRequest, ChatResponse
 from app.utils.logger import logger
@@ -43,13 +43,21 @@ class OpenAIService:
                     }
                 ],
             }
+        except AuthenticationError:
+            logger.error("Authentication error: Invalid API key")
+            raise HTTPException(status_code=401, detail="Invalid API key")
+        except RateLimitError:
+            logger.error("Rate limit error: Exceeded API rate limit")
+            raise HTTPException(status_code=429, detail="Exceeded API rate limit")
+        except APIConnectionError:
+            logger.error("API connection error: Failed to connect to OpenAI API")
+            raise HTTPException(status_code=503, detail="Failed to connect to OpenAI API")
+        except OpenAIError as e:
+            logger.error(f"OpenAI error: {str(e)}", exc_info=True)
+            raise HTTPException(status_code=500, detail=f"OpenAI error: {str(e)}")
         except Exception as e:
             logger.error(f"API error: {str(e)}", exc_info=True)
-            return {
-                "message": f"API error: {str(e)}",
-                "model": self.model,
-                "usage": {},
-            }
+            raise HTTPException(status_code=500, detail=f"API error: {str(e)}")
 
     async def chat_stream(self, request: ChatRequest, system_prompt: str = None):
         try:
@@ -80,6 +88,10 @@ class OpenAIService:
                 if delta:
                     yield delta
             logger.info(f"Received response from model {actual_model}")
+        except AuthenticationError:
+            yield "data: {\"error\": \"Invalid API Key\", \"code\": 401}\n\n"
+        except RateLimitError:
+            yield "data: {\"error\": \"Rate limit exceeded\", \"code\": 429}\n\n"
         except Exception as e:
-            logger.error(f"API error: {str(e)}", exc_info=True)
-            yield f"API error: {str(e)}"
+            logger.error(f"Stream API error: {str(e)}", exc_info=True)
+            yield "data: {\"error\": \"An unexpected error occurred\", \"code\": 500}\n\n"
