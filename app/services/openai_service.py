@@ -1,4 +1,10 @@
-from openai import AsyncOpenAI, OpenAIError,RateLimitError,AuthenticationError,APIConnectionError
+from openai import (
+    AsyncOpenAI,
+    OpenAIError,
+    RateLimitError,
+    AuthenticationError,
+    APIConnectionError,
+)
 from app.core.config import settings
 from app.models.schemas import ChatRequest, ChatResponse
 from app.utils.logger import logger
@@ -51,7 +57,9 @@ class OpenAIService:
             raise HTTPException(status_code=429, detail="Exceeded API rate limit")
         except APIConnectionError:
             logger.error("API connection error: Failed to connect to OpenAI API")
-            raise HTTPException(status_code=503, detail="Failed to connect to OpenAI API")
+            raise HTTPException(
+                status_code=503, detail="Failed to connect to OpenAI API"
+            )
         except OpenAIError as e:
             logger.error(f"OpenAI error: {str(e)}", exc_info=True)
             raise HTTPException(status_code=500, detail=f"OpenAI error: {str(e)}")
@@ -89,9 +97,9 @@ class OpenAIService:
                     yield delta
             logger.info(f"Received response from model {actual_model}")
         except AuthenticationError:
-            yield "data: {\"error\": \"Invalid API Key\", \"code\": 401}\n\n"
+            yield 'data: {"error": "Invalid API Key", "code": 401}\n\n'
         except RateLimitError:
-            yield "data: {\"error\": \"Rate limit exceeded\", \"code\": 429}\n\n"
+            yield 'data: {"error": "Rate limit exceeded", "code": 429}\n\n'
         except Exception as e:
             logger.error(f"Stream API error: {str(e)}", exc_info=True)
-            yield "data: {\"error\": \"An unexpected error occurred\", \"code\": 500}\n\n"
+            yield 'data: {"error": "An unexpected error occurred", "code": 500}\n\n'
