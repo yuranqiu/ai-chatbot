@@ -1,159 +1,69 @@
-# AI 问答机器人
+# LiteChat - 生产级异步 AI 问答助手
 
-一个基于 FastAPI + OpenAI API 的智能问答机器人，完整学习软件开发全流程。
+LiteChat 是一款基于 **FastAPI** 和 **OpenAI Async SDK** 构建的高性能、通用型 AI 问答机器人。它不仅支持标准的多轮对话，还集成了流式响应 (SSE)、提示词工程 (Prompt Engineering) 以及严格的参数校验与错误处理机制。
 
-## 项目简介
+## 🌟 核心特性
 
-本项目是一个**轻量级 AI 问答机器人**，不仅学习 LLM API 调用，更注重**软件开发流程**的训练。
+- ⚡ **异步流式响应**: 基于 Server-Sent Events (SSE) 技术，实现毫秒级的“蹦字”体验。
+- 🎭 **智能角色扮演**: 内置程序员、老师、翻译专家、心理咨询师等多种角色预设。
+- 🧠 **提示词模板**: 提供 `explain` (解释)、`summarize` (总结)、`translate` (翻译) 等预设模板。
+- 💾 **会话状态管理**: 自动维护多轮对话上下文，支持会话历史查询与隔离。
+- 🛡️ **生产级健壮性**: 
+  - 严格的 Pydantic 数据校验 (温度、Token 范围、消息长度)。
+  - 完善的异常处理 (API 密钥失效、频率限制、网络超时)。
+  - GitHub Actions 自动化 CI/CD 流程。
+- 🐳 **容器化支持**: 完美支持 Docker 与 Docker Compose 一键部署。
 
-## 技术栈
+## 🛠️ 技术栈
 
-- **后端框架**：FastAPI
-- **LLM 集成**：OpenAI API (GPT-3.5 / GPT-4)
-- **异步处理**：asyncio
-- **配置管理**：pydantic-settings
-- **测试**：pytest
-- **部署**：Docker
+- **后端框架**: FastAPI (Python 3.12+)
+- **LLM 集成**: OpenAI Async SDK (GPT-4o / GPT-3.5-Turbo)
+- **环境管理**: uv (高性能 Python 包管理工具)
+- **代码规范**: Black / MyPy
+- **容器化**: Docker / Docker Compose
 
-## 软件开发流程（本项目重点）
+## 🚀 快速开始
 
-```
-需求分析 → 设计 → 开发 → 测试 → 代码评审 → 部署
-```
-
-每关卡都会训练一个完整的开发流程环节：
-
-| 关卡 | 流程重点 |
-|------|----------|
-| 1 | 需求分析 + 设计 + 开发 + 测试 + 代码评审 |
-| 2 | 需求分析 + 设计 + 开发 + 测试 + 代码评审 |
-| 3 | 需求分析 + 设计 + 开发 + 测试 + 代码评审 |
-| 4 | 需求分析 + 设计 + 开发 + 测试 + 代码评审 |
-| 5 | 需求分析 + 设计 + 开发 + 测试 + 代码评审 |
-| 6 | 完整流程 + 部署 |
-
-## 项目结构
-
-```
-ai-chatbot/
-├── app/
-│   ├── main.py           # 应用入口
-│   ├── api/
-│   │   └── routes.py     # API 路由
-│   ├── core/
-│   │   └── config.py     # 配置管理
-│   ├── models/
-│   │   └── schemas.py    # 数据模型
-│   └── services/
-│       ├── openai_service.py  # OpenAI 服务
-│       ├── session_service.py # 会话管理
-│       └── prompt_service.py  # 提示词服务
-├── docs/
-│   └── SPEC.md           # 需求规格文档
-├── tests/
-│   └── test_basic.py     # 单元测试
-├── .env                  # 环境变量
-├── requirements.txt
-├── Dockerfile
-└── README.md
-```
-
-## 功能特性
-
-- ✅ 智能问答
-- ✅ 多轮对话
-- ✅ Prompt 工程
-- ✅ 角色扮演
-- ✅ 流式响应
-- ✅ 会话管理
-
-## 快速开始
-
+### 1. 克隆与环境准备
 ```bash
-# 1. 克隆项目
-git clone https://github.com/your-username/ai-chatbot.git
+git clone https://github.com/yuranqiu/ai-chatbot.git
 cd ai-chatbot
-
-# 2. 创建虚拟环境
-python -m venv venv
-# Windows: venv\Scripts\activate
-# Linux/Mac: source venv/bin/activate
-
-# 3. 安装依赖
-pip install -r requirements.txt
-
-# 4. 配置环境变量
-copy .env.example .env
-# 编辑 .env 填入你的 API Key
-
-# 5. 运行项目
-uvicorn app.main:app --reload
-
-# 6. 访问文档
-# http://localhost:8000/docs
+# 建议使用 uv
+uv sync
 ```
 
-## 环境变量
-
+### 2. 配置环境变量
+复制 `.env.example` 为 `.env` 并填写你的 OpenAI 配置：
 ```env
-APP_NAME=AI Chatbot
-OPENAI_API_KEY=your-openai-api-key
+APP_NAME=LiteChat
+OPENAI_API_KEY=sk-xxxx
 DEFAULT_MODEL=gpt-3.5-turbo
-MAX_TOKENS=1000
-TEMPERATURE=0.7
+BASE_URL=https://api.openai.com/v1
 ```
 
-## API 示例
-
-### 发送消息
-
+### 3. 运行应用
 ```bash
-curl -X POST "http://localhost:8000/api/chat" \
-  -H "Content-Type: application/json" \
-  -d '{"message": "你好，请介绍一下自己", "session_id": "default"}'
+uv run uvicorn app.main:app --reload
 ```
+访问 `http://localhost:8000/docs` 查看交互式 API 文档。
 
-### 流式对话
+## 📖 API 概览
 
+| 接口 | 方法 | 功能 |
+| :--- | :--- | :--- |
+| `/api/chat` | POST | 基础多轮对话 |
+| `/api/chat/stream` | POST | SSE 流式对话 |
+| `/api/chat/with-prompt` | POST | 基于模板/角色的增强对话 |
+| `/api/sessions/{id}/history`| GET | 获取历史聊天记录 |
+| `/api/prompts/roles` | GET | 获取内置角色列表 |
+
+## 🧪 自动化测试
+
+项目包含完善的 Mock 测试与参数校验测试：
 ```bash
-curl -X POST "http://localhost:8000/api/chat/stream" \
-  -H "Content-Type: application/json" \
-  -d '{"message": "给我讲个故事", "session_id": "default"}'
+uv run pytest tests/ -v
 ```
 
-## 学习路线
+## 📄 许可证
 
-本项目分为 **6 个关卡**，难度逐步提升：
-
-| 关卡 | 主题 | 难度 |
-|------|------|------|
-| 1 | FastAPI 基础 + 项目骨架 | ⭐ |
-| 2 | OpenAI API 集成与调用 | ⭐⭐ |
-| 3 | 多轮对话与会话管理 | ⭐⭐⭐ |
-| 4 | Prompt Engineering | ⭐⭐⭐ |
-| 5 | 流式响应实现 | ⭐⭐⭐⭐ |
-| 6 | 错误处理 + 测试 + 部署 | ⭐⭐⭐⭐⭐ |
-
-详细任务说明见 [tasks](./tasks.md)。
-
-## 预期成果
-
-完成本项目后，你将掌握：
-
-- ✅ FastAPI 完整开发流程
-- ✅ 规范的软件开发流程
-- ✅ OpenAI API 集成与调用
-- ✅ Prompt Engineering 最佳实践
-- ✅ 会话状态管理
-- ✅ 流式响应实现
-- ✅ 单元测试编写
-- ✅ Docker 部署
-- ✅ 完整的简历项目经历
-
-## 贡献
-
-欢迎提交 Issue 和 Pull Request！
-
-## 许可证
-
-MIT License
+本项目采用 MIT 许可证。

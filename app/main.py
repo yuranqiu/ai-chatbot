@@ -7,15 +7,16 @@ from contextlib import asynccontextmanager
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # 应用启动时执行
-    print(f"启动{settings.app_name}")
+    """应用生命周期管理：处理启动与关闭逻辑"""
+    print(f"启动 {settings.app_name}")
     yield
-    # 应用关闭时执行
-    print(f"{settings.app_name}关闭")
+    print(f"{settings.app_name} 关闭")
 
 
+# 初始化 FastAPI 应用
 app = FastAPI(title=settings.app_name, version="1.0.0", lifespan=lifespan)
 
+# 配置跨域中间件
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -24,4 +25,5 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+# 注册 API 路由
 app.include_router(api_router, prefix="/api")

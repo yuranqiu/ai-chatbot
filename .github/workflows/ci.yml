@@ -33,8 +33,8 @@ jobs:
           DEFAULT_MODEL: "mock-model"
           BASE_URL: "https://api.mock.cn/v1"
         run: |
-          # 自动运行所有 Mock 测试，忽略需要联网的测试
-          uv run pytest tests/ -k "mock or basic" -v
+          # 自动运行所有测试，跳过标记为 skip 的集成测试
+          uv run pytest tests/ -v
 
   build-and-push:
     needs: test

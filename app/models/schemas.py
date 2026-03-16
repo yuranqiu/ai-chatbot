@@ -2,6 +2,8 @@ from pydantic import BaseModel, Field
 
 
 class ChatRequest(BaseModel):
+    """对话请求模型：定义用户输入的参数校验规则"""
+
     message: str = Field(
         ...,
         description="用户消息",
@@ -33,6 +35,8 @@ class ChatRequest(BaseModel):
 
 
 class ChatResponse(BaseModel):
+    """对话响应模型：定义返回给用户的数据结构"""
+
     message: str = Field(
         ...,
         description="模型回复消息",
@@ -45,6 +49,8 @@ class ChatResponse(BaseModel):
 
 
 class ErrorResponse(BaseModel):
+    """统一错误响应模型"""
+
     error: str = Field(..., description="错误信息")
     detail: str | None = Field(None, description="错误详情")
     code: int | None = Field(None, description="错误码")
